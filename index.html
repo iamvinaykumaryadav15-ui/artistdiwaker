@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artist Diwakar • The Charcoal & Canvas Gallery</title>
+    <!-- Tailwind CSS CDN --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter --><link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Base styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #333333; /* Dark Grey Background */
+            color: #ffffff; /* White text for contrast */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        html {
+            scroll-padding-top: 5rem; /* 80px - Fix for fixed header anchor links */
+        }
+
+        /* Reduced motion preferences */
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+                transition-delay: 0s !important;
+            }
+        }
+
+        /* --- New Simple Slideshow Animation (for About/Contact) --- */
+        @keyframes simple-fade {
+            0% { opacity: 0; }
+            10% { opacity: 1; }
+            40% { opacity: 1; }
+            50% { opacity: 0; }
+            100% { opacity: 0; }
+        }
+        
+        .slideshow-image {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            animation: simple-fade 10s infinite; /* 2 images * 5s per image */
+        }
+
+        .slideshow-image:nth-child(1) {
+            animation-delay: 0s;
+        }
+        .slideshow-image:nth-child(2) {
+            animation-delay: 5s;
+        }
+        
+        /* --- Hero Slideshow --- */
+        @keyframes hero-fade {
+            0% { opacity: 1; transform: scale(1.05); }
+            30% { opacity: 1; transform: scale(1); }
+            33.33% { opacity: 0; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1); }
+        }
+        .hero-bg-image {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transform: scale(1.05);
+            animation: hero-fade 18s infinite; /* 3 images * 6s per image */
+        }
+        .hero-bg-image:nth-child(1) {
+            animation-delay: 0s;
+        }
+        .hero-bg-image:nth-child(2) {
+            animation-delay: 6s;
+        }
+        .hero-bg-image:nth-child(3) {
+            animation-delay: 12s;
+        }
+
+        /* --- Floating WhatsApp Button --- */
+        .whatsapp-float {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            bottom: 40px;
+            right: 40px;
+            background-color: #25D366;
+            color: #FFF;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 30px;
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+            box-shadow: 4px 4px 20px rgba(0,0,0,0.3);
+        }
+        .whatsapp-icon {
+            margin-top: 14px; /* Centering the icon */
+            width: 32px;
+            height: 32px;
+            display: inline-block;
+        }
+
+        /* --- Gallery Grid with no gap and mixed sizes --- */
+        #gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); /* Base for small screens */
+            grid-auto-rows: 250px; /* Default row height */
+            gap: 0; /* No gap */
+        }
+
+        @media (min-width: 640px) { /* sm breakpoint */
+            #gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 768px) { /* md breakpoint */
+            #gallery-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) { /* lg breakpoint */
+            #gallery-grid {
+                grid-template-columns: repeat(4, 1fr);
+                grid-auto-rows: 300px; /* Taller rows for large screens */
+            }
+        }
+
+        /* Span classes for mixed layout */
+        .tile-lg {
+            grid-column: span 2;
+            grid-row: span 2;
+        }
+        .tile-md {
+            grid-column: span 1;
+            grid-row: span 2;
+        }
+        .tile-sm {
+            grid-column: span 1;
+            grid-row: span 1;
+        }
+
+        /* --- Gallery Tile Animations --- */
+        
+        /* 1. fade-up */
+        .gallery-tile[data-animation="fade-up"] {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        }
+        .gallery-tile[data-animation="fade-up"].is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 2. scale-hover */
+        .gallery-tile[data-animation="scale-hover"] .gallery-image {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .gallery-tile[data-animation="scale-hover"]:hover .gallery-image {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 3. tilt-parallax (JS will handle this) */
+        .gallery-tile[data-animation="tilt-parallax"] .gallery-image {
+            transition: transform 0.1s linear, box-shadow 0.2s ease;
+            transform-style: preserve-3d;
+        }
+        .gallery-tile[data-animation="tilt-parallax"]:hover .gallery-image {
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* 4. slide-left */
+        .gallery-tile[data-animation="slide-left"] {
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        }
+        .gallery-tile[data-animation="slide-left"].is-visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* 5. flip-card */
+        .gallery-tile[data-animation="flip-card"] {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .gallery-tile[data-animation="flip-card"]:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            /* border-radius: 0.5rem; Removed for no gap */
+            overflow: hidden;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+            background-color: #555; /* Darker grey for flip back */
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        /* 6. saturate-hover */
+        .gallery-tile[data-animation="saturate-hover"] .gallery-image {
+            filter: grayscale(100%);
+            transition: filter 0.4s ease;
+        }
+        .gallery-tile[data-animation="saturate-hover"]:hover .gallery-image {
+            filter: grayscale(0%);
+        }
+
+        /* 7. mosaic-stagger (JS observer + transition delay) */
+        .gallery-tile[data-animation="mosaic-stagger"] {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .gallery-tile[data-animation="mosaic-stagger"].is-visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+        /* JS will add inline transition-delay for stagger */
+
+        /* 8. blur-to-sharp (Image 'load' handles this, but we can simulate hover) */
+        /* Note: Real blur-to-sharp uses a low-res placeholder. We'll use hover. */
+        .gallery-tile[data-animation="blur-to-sharp"] .gallery-image {
+            filter: blur(5px);
+            transform: scale(1.05); /* To hide blurred edges */
+            transition: filter 0.3s ease;
+        }
+        .gallery-tile[data-animation="blur-to-sharp"]:hover .gallery-image {
+            filter: blur(0);
+        }
+        .gallery-tile[data-animation="blur-to-sharp"] .gallery-image-wrapper {
+            overflow: hidden; /* Contain the blurred image scale */
+            /* border-radius: 0.5rem; Removed for no gap */
+        }
+        
+        /* Lightbox Fade/Scale Animation */
+        #lightbox {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        #lightbox.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+        #lightbox-content {
+            transform: scale(0.95);
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+        }
+        #lightbox.is-open #lightbox-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+        
+        /* Typewriter for lightbox metadata */
+        .typewriter-line {
+            overflow: hidden;
+            white-space: nowrap;
+            animation: typing 0.5s steps(30, end) forwards;
+            opacity: 0;
+        }
+        @keyframes typing {
+            from { width: 0; opacity: 1; }
+            to { width: 100%; opacity: 1; }
+        }
+
+        /* Simple scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #222;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #777;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header / Navigation --><header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 backdrop-blur-md bg-gray-800/70 shadow-sm">
+        <nav class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="#home" class="nav-link text-xl font-bold text-white">Artist Diwakar</a>
+            <div class="hidden md:flex space-x-6">
+                <a href="#home" class="nav-link text-gray-300 hover:text-white transition-colors">Home</a>
+                <a href="#about" class="nav-link text-gray-300 hover:text-white transition-colors">About</a>
+                <a href="#gallery" class="nav-link text-gray-300 hover:text-white transition-colors">Gallery</a>
+                <a href="#commissions" class="nav-link text-gray-300 hover:text-white transition-colors">Commissions</a>
+                <a href="#contact" class="nav-link text-gray-300 hover:text-white transition-colors">Contact</a>
+            </div>
+            <!-- Contact info for desktop -->
+            <div class="hidden md:flex items-center space-x-2 ml-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-green-400" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.595 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/>
+                </svg>
+                <a href="tel:+918953566323" class="text-white font-medium hover:text-green-300 transition-colors">+91 89535 66323</a>
+            </div>
+            <button id="mobile-menu-btn" class="md:hidden text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+        </nav>
+        <!-- Mobile Menu --><div id="mobile-menu" class="hidden md:hidden bg-gray-800/90 backdrop-blur-md">
+            <a href="#home" class="nav-link block px-4 py-3 text-gray-200 hover:bg-gray-700">Home</a>
+            <a href="#about" class="nav-link block px-4 py-3 text-gray-200 hover:bg-gray-700">About</a>
+            <a href="#gallery" class="nav-link block px-4 py-3 text-gray-200 hover:bg-gray-700">Gallery</a>
+            <a href="#commissions" class="nav-link block px-4 py-3 text-gray-200 hover:bg-gray-700">Commissions</a>
+            <a href="#contact" class="nav-link block px-4 py-3 text-gray-200 hover:bg-gray-700">Contact</a>
+            <!-- Contact info for mobile -->
+            <div class="px-4 py-3 border-t border-gray-700">
+                <a href="tel:+918953566323" class="flex items-center space-x-2 text-green-400 font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="currentColor" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03.002-2.13.702-2.877z"/>
+                    </svg>
+                    <span>Call +91 89535 66323</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Wrapper --><main>
+
+        <!-- Section: Home / Hero --><section id="home" class="h-screen min-h-[600px] w-full relative flex items-center justify-center text-center text-white overflow-hidden">
+            <!-- Hero Background Slideshow --><div class="absolute inset-0">
+                <div class="hero-bg-image" style="background-image: url('https://lh3.googleusercontent.com/p/AF1QipMspZQQmBMHWr8pK5jm6b9X7-BmJqd4aYF1i9v9=s1360-w1360-h1020-rw');"></div>
+                <div class="hero-bg-image" style="background-image: url('https://lh3.googleusercontent.com/p/AF1QipNAGC6Dy45Z9x_xvUkClc61u0nc4Iaxg_ORDTun=s1360-w1360-h1020-rw');"></div>
+                <div class="hero-bg-image" style="background-image: url('https://lh3.googleusercontent.com/p/AF1QipPt6bO8Rpjj7CrnJ5KQnrAapWuf6EzvQ2E-uPSP=s1360-w1360-h1020-rw');"></div>
+            </div>
+            <div class="absolute inset-0 bg-black/60"></div> <!-- Slightly darker overlay for text readability --><!-- Hero Content --><div class="relative z-10 p-4 flex flex-col items-center" 
+                 style="text-shadow: 0 2px 4px rgba(0,0,0,0.5);">
+                <h1 class="text-4xl md:text-6xl font-bold mb-4">The Canvas of Diwakar</h1>
+                <p class="text-lg md:text-2xl mb-8 font-light">Where charcoal, canvas, and stories converge.</p>
+                <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                    <a href="#gallery" class="nav-link bg-white text-gray-900 font-medium py-3 px-8 rounded-lg shadow-lg hover:bg-gray-200 transition-all transform hover:scale-105">
+                        View Gallery
+                    </a>
+                    <a href="#commissions" class="nav-link bg-transparent border-2 border-white text-white font-medium py-3 px-8 rounded-lg shadow-lg hover:bg-white hover:text-gray-900 transition-all transform hover:scale-105">
+                        Commissions
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: About --><section id="about" class="py-20 md:py-32 bg-gray-700">
+            <div class="container mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white">About the Artist</h2>
+                    <p class="text-lg text-gray-300 leading-relaxed">
+                        Diwakar is a contemporary artist specializing in the evocative power of charcoal and graphite. With a keen eye for light and shadow, his work seeks to capture the silent stories etched into the faces of his subjects and the quiet poetry of everyday life.
+                    </p>
+                    <p class="text-gray-300 leading-relaxed">
+                        From intricate, hyper-realistic portraits to expressive, large-scale canvas pieces, Diwakar's art explores the spectrum of human emotion. His journey began in his childhood, sketching in the margins of notebooks, and has evolved into a dedicated professional practice showcased in galleries and private collections alike.
+                    </p>
+                    <div class="flex space-x-4 pt-4">
+                        <a href="#contact" class="nav-link bg-white text-gray-900 font-medium py-3 px-6 rounded-lg hover:bg-gray-200 transition-colors">
+                            Get in Touch
+                        </a>
+                        <a href="#commissions" class="nav-link bg-gray-500 text-white font-medium py-3 px-6 rounded-lg hover:bg-gray-600 transition-colors">
+                            Request a Commission
+                        </a>
+                    </div>
+                </div>
+                <!-- Image Slideshow Placeholder -->
+                <div class="bg-gray-800 rounded-lg shadow-lg aspect-video overflow-hidden relative">
+                    <div class="slideshow-image" style="background-image: url('https://lh3.googleusercontent.com/p/AF1QipPXpgplR1iWUMK4xDIeUgrK8mwjhKnnN1l8OQQk=s1360-w1360-h1020-rw');"></div>
+                    <div class="slideshow-image" style="background-image: url('https://lh3.googleusercontent.com/p/AF1QipPg6D-HgF-wHW37RQ1YRr8zBCYlx2I5V754ZPnH=s1360-w1360-h1020-rw');"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Gallery -->
+
+        <!-- Section: Gallery --><section id="gallery" class="py-20 md:py-32 bg-gray-800">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Gallery</h2>
+                    <p class="text-lg text-gray-300 max-w-2xl mx-auto">
+                        A curated collection of works. Click any piece to see more details.
+                    </p>
+                </div>
+                
+                <!-- Gallery Grid --><div id="gallery-grid" class="">
+                    <!-- JS will populate this --></div>
+            </div>
+        </section>
+
+        <!-- Section: Commissions --><section id="commissions" class="py-20 md:py-32 bg-gray-700">
+            <div class="container mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white">Commissions</h2>
+                    <p class="text-xl text-yellow-300 font-medium">Custom Sketches Starting from just 500 ₹</p>
+                    <p class="text-lg text-gray-300 leading-relaxed">
+                        Interested in a custom piece? Diwakar offers commission slots for charcoal portraits, landscapes, and custom concepts.
+                    </p>
+                    <ul class="space-y-4 pt-2">
+                        <li class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white mr-3" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                            </svg>
+                            <span class="text-gray-200">A3/A4 Charcoal Portraits</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white mr-3" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                            </svg>
+                            <span class="text-gray-200">Large-Scale Canvas Work</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white mr-3" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                            </svg>
+                            <span class="text-gray-200">Digital Sketches</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white mr-3" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                            </svg>
+                            <span class="text-gray-200">Free Delivery on all orders</span>
+                        </li>
+                    </ul>
+
+                    <!-- Commission Examples -->
+                    <div class="pt-4">
+                        <h4 class="text-xl font-semibold text-white mb-4">Examples of Commissioned Work</h4>
+                        <div class="grid grid-cols-3 gap-4">
+                            <img src="https://lh3.googleusercontent.com/p/AF1QipONoc5mKo3dNY1rLvCFM7C9S_vK26nYW4vZiDZk=s1360-w1360-h1020-rw" alt="Commission Example 1" class="rounded-lg shadow-md aspect-[4/5] object-cover w-full h-full">
+                            <img src="https://lh3.googleusercontent.com/p/AF1QipMvLzv3H-GB82BcWuT3OE0NunbjxAZYy8ua72jL=s1360-w1360-h1020-rw" alt="Commission Example 2" class="rounded-lg shadow-md aspect-[4/5] object-cover w-full h-full">
+                            <img src="https://lh3.googleusercontent.com/p/AF1QipMspZQQmBMHWr8pK5jm6b9X7-BmJqd4aYF1i9v9=s1360-w1360-h1020-rw" alt="Commission Example 3" class="rounded-lg shadow-md aspect-[4/5] object-cover w-full h-full">
+                        </div>
+                    </div>
+
+                </div>
+                <!-- Commission Form --><form id="commission-form" class="bg-gray-800 p-8 rounded-lg shadow-lg space-y-4">
+                    <h3 class="text-2xl font-semibold text-white mb-2 text-center">Order Your Sketch Now</h3>
+                    <p class="text-gray-300 mb-6 text-center text-sm">The fastest way to order is via WhatsApp. Or, fill out the form below for an email quote.</p>
+                    
+                    <a href="https://wa.me/918953566323" target="_blank" class="w-full bg-green-500 text-white font-medium py-3 px-6 rounded-lg hover:bg-green-600 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 flex items-center justify-center space-x-2 mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.595 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/>
+                        </svg>
+                        <span>Order on WhatsApp</span>
+                    </a>
+                    
+                    <div class="flex items-center my-2">
+                        <span class="flex-grow bg-gray-600 h-px"></span>
+                        <span class="px-4 text-gray-400 text-sm">OR</span>
+                        <span class="flex-grow bg-gray-600 h-px"></span>
+                    </div>
+
+                    <h4 class="text-xl font-semibold text-white pt-2 text-center">Get a Quote by Email</h4>
+                    <div>
+                        <label for="comm-name" class="block text-sm font-medium text-gray-300">Name</label>
+                        <input type="text" id="comm-name" name="name" class="mt-1 block w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-gray-500 focus:border-gray-500 bg-gray-700 text-white" required>
+                    </div>
+                    <div>
+                        <label for="comm-email" class="block text-sm font-medium text-gray-300">Email</label>
+                        <input type="email" id="comm-email" name="email" class="mt-1 block w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-gray-500 focus:border-gray-500 bg-gray-700 text-white" required>
+                    </div>
+                    <div>
+                        <label for="comm-whatsapp" class="block text-sm font-medium text-gray-300">WhatsApp (Optional)</label>
+                        <input type="tel" id="comm-whatsapp" name="whatsapp" class="mt-1 block w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-gray-500 focus:border-gray-500 bg-gray-700 text-white">
+                    </div>
+                    <div>
+                        <label for="comm-brief" class="block text-sm font-medium text-gray-300">Brief Description</label>
+                        <textarea id="comm-brief" name="brief" rows="4" class="mt-1 block w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-gray-500 focus:border-gray-500 bg-gray-700 text-white" required></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-white text-gray-900 font-medium py-3 px-6 rounded-lg hover:bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+                        Send Request
+                    </button>
+                    <p id="commission-success" class="text-green-400 text-center hidden">Thank you! Your request has been sent.</p>
+                </form>
+            </div>
+        </section>
+
+        <!-- Section: Contact --><section id="contact" class="py-20 md:py-32 bg-gray-800">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Contact</h2>
+                    <p class="text-lg text-gray-300 max-w-2xl mx-auto">
+                        For inquiries, collaborations, or just to say hello.
+                    </p>
+                </div>
+                <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-12">
+                    <!-- Contact Form --><form id="contact-form" class="space-y-4">
+                        <div>
+                            <label for="contact-name" class="block text-sm font-medium text-gray-300">Name</label>
+                            <input type="text" id="contact-name" name="name" class="mt-1 block w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-gray-500 focus:border-gray-500 bg-gray-700 text-white" required>
+                        </div>
+                        <div>
+                            <label for="contact-email" class="block text-sm font-medium text-gray-300">Email</label>
+                            <input type="email" id="contact-email" name="email" class="mt-1 block w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-gray-500 focus:border-gray-500 bg-gray-700 text-white" required>
+                        </div>
+                        <div>
+                            <label for="contact-message" class="block text-sm font-medium text-gray-300">Message</label>
+                            <textarea id="contact-message" name="message" rows="5" class="mt-1 block w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-gray-500 focus:border-gray-500 bg-gray-700 text-white" required></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-white text-gray-900 font-medium py-3 px-6 rounded-lg hover:bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+                            Send Message
+                        </button>
+                        <p id="contact-success" class="text-green-400 text-center hidden">Message sent. I'll get back to you soon!</p>
+                    </form>
+                    <!-- Contact Info --><div class="space-y-6">
+                        <h3 class="text-2xl font-semibold text-white">Contact Details</h3>
+                        <p class="text-gray-300">
+                            You can also reach out directly via WhatsApp for a faster response.
+                        </p>
+                        <a href="https://wa.me/918953566323" target="_blank" class="inline-block bg-green-500 text-white font-medium py-3 px-6 rounded-lg hover:bg-green-600 transition-colors shadow-lg">
+                            Chat on WhatsApp
+                        </a>
+                        <p class="text-gray-300 mt-4">
+                            Or call directly: <a href="tel:+918953566323" class="hover:text-white underline font-medium">+91 89535 66323</a>
+                        </p>
+                        <!-- Google Maps Embed -->
+                        <div class="rounded-lg shadow-inner h-64 overflow-hidden relative mt-6">
+                            <iframe 
+                                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3502.102691882672!2d77.2346993150824!3d28.6266300824198!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cfd314811a77d%3A0x13333365de595ecf!2sNational%20Gallery%20of%20Modern%20Art!5e0!3m2!1sen!2sin!4v1671234567890!5m2!1sen!2sin" 
+                                width="100%" 
+                                height="100%" 
+                                style="border:0;" 
+                                allowfullscreen="" 
+                                loading="lazy" 
+                                referrerpolicy="no-referrer-when-downgrade"
+                                class="rounded-lg"
+                                title="Sample Map Location">
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer --><footer class="bg-gray-900 text-gray-400 py-12">
+        <div class="container mx-auto px-4 text-center">
+            <div class="flex justify-center space-x-6 mb-6">
+                <!-- Social Links (placeholders) --><a href="#" class="hover:text-white transition-colors">Instagram</a>
+                <a href="#" class="hover:text-white transition-colors">YouTube</a>
+                <a href="https://wa.me/918953566323" target="_blank" class="hover:text-white transition-colors">WhatsApp</a>
+            </div>
+            <p class="text-sm mb-2">
+                &copy; <span id="footer-year"></span> Artist Diwakar. All rights reserved.
+            </p>
+            <p class="text-xs max-w-lg mx-auto">
+                All images on this site are the property of Artist Diwakar unless otherwise noted. Publishing rights are reserved. Please contact the artist for any usage inquiries.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Lightbox Modal --><div id="lightbox" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+         role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+        
+        <!-- Close Button --><button id="lightbox-close" class="absolute top-4 right-4 z-[120] text-white/70 hover:text-white transition-colors"
+                aria-label="Close lightbox">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+
+        <!-- Lightbox Content --><div id="lightbox-content" class="relative w-full max-w-6xl max-h-[90vh] grid grid-cols-1 lg:grid-cols-3 bg-gray-900 text-white rounded-lg shadow-2xl overflow-hidden">
+            <!-- Image Container --><div class="lg:col-span-2 relative min-h-[300px] h-full flex items-center justify-center bg-black/20 p-4">
+                <img id="lightbox-image" src="" alt="" class="max-w-full max-h-[85vh] object-contain">
+            </div>
+
+            <!-- Metadata Panel --><div class="lg:col-span-1 p-6 md:p-8 space-y-4 overflow-y-auto max-h-[90vh] lg:max-h-none">
+                <h3 id="lightbox-title" class="text-2xl font-bold"></h3>
+                <p id="lightbox-description" class_="text-gray-300"></p>
+                
+                <div class="border-t border-gray-700 pt-4 space-y-2 text-sm">
+                    <div class="flex justify-between" style="animation-delay: 0.1s;">
+                        <strong class="text-gray-400 w-1/3">Year:</strong>
+                        <span id="lightbox-year" class="text-gray-200 w-2/3 text-right"></span>
+                    </div>
+                    <div class="flex justify-between" style="animation-delay: 0.2s;">
+                        <strong class="text-gray-400 w-1/3">Medium:</strong>
+                        <span id="lightbox-medium" class="text-gray-200 w-2/3 text-right"></span>
+                    </div>
+                    <div class="flex justify-between" style="animation-delay: 0.3s;">
+                        <strong class="text-gray-400 w-1/3">Dimensions:</strong>
+                        <span id="lightbox-dimensions" class="text-gray-200 w-2/3 text-right"></span>
+                    </div>
+                    <div class="flex justify-between" style="animation-delay: 0.4s;">
+                        <strong class="text-gray-400 w-1/3">Source:</strong>
+                        <span id="lightbox-source" class="text-gray-200 w-2/3 text-right"></span>
+                    </div>
+                    <div class="flex justify-between" style="animation-delay: 0.5s;">
+                        <strong class="text-gray-400 w-1/3">Permission:</strong>
+                        <span id="lightbox-permission" class="w-2/3 text-right"></span>
+                    </div>
+                    <div class="flex justify-between" style="animation-delay: 0.6s;">
+                        <strong class="text-gray-400 w-1/3">Animation:</strong>
+                        <span id="lightbox-animation" class="text-gray-400 w-2/3 text-right text-xs"></span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        
+        <!-- Lightbox Navigation --><button id="lightbox-prev" class="absolute left-2 sm:left-4 z-[120] text-white/70 hover:text-white transition-colors p-2 rounded-full hover:bg-black/20"
+                aria-label="Previous image">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+        </button>
+        <button id="lightbox-next" class="absolute right-2 sm:right-4 z-[120] text-white/70 hover:text-white transition-colors p-2 rounded-full hover:bg-black/20"
+                aria-label="Next image">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+        </button>
+
+    </div>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/918953566323" target="_blank" class="whatsapp-float" aria-label="Chat on WhatsApp">
+        <svg class="whatsapp-icon" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.595 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/>
+        </svg>
+    </a>
+
+
+    <script type="module">
+        // --- Mock Data (as requested in prompt) ---
+        // This simulates the images.json or CMS collection.
+        // A developer would fetch this from a real API or JSON file.
+        const images = [
+            {
+              "url": "https://lh3.googleusercontent.com/p/AF1QipMspZQQmBMHWr8pK5jm6b9X7-BmJqd4aYF1i9v9=s1360-w1360-h1020-rw",
+              "title": "Portrait — Untitled",
+              "description": "Charcoal sketch on textured paper, 2024. Capturing a fleeting expression.",
+              "year": 2024,
+              "medium": "Charcoal on paper",
+              "dimensions": "30x40 cm",
+              "source": "Google Business",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "unknown",
+              "lowRes": false
+            },
+            {
+              "url": "https://lh3.googleusercontent.com/p/AF1QipNAGC6Dy45Z9x_xvUkClc61u0nc4Iaxg_ORDTun=s1360-w1360-h1020-rw",
+              "title": "Evening Ghat",
+              "description": "A study of light on the water.",
+              "year": 2023,
+              "medium": "Oil on canvas",
+              "dimensions": "60x60 cm",
+              "source": "Instagram",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "unknown",
+              "lowRes": false
+            },
+            {
+              "url": "https://lh3.googleusercontent.com/p/AF1QipPt6bO8Rpjj7CrnJ5KQnrAapWuf6EzvQ2E-uPSP=s1360-w1360-h1020-rw",
+              "title": "Marketplace Bustle",
+              "description": "Quick sketch from the local market.",
+              "year": 2024,
+              "medium": "Pencil on sketchbook",
+              "dimensions": "A4",
+              "source": "Personal Collection",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "confirmed",
+              "lowRes": false
+            },
+            {
+              "url": "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSwKOyrZEcf2JC0bolDvF5HydtE6L4IhoGgFu5u9f3cr2hOHiYoZ-xQuBAFg7mbnRm4y7X36RzNlr4Pug2I3oFNIKQcZLWKV1X5xtUQM-e20hbWhzgMQDjK5SanWYLmR7tbfD88=s1360-w1360-h1020-rw",
+              "title": "Blue Mood",
+              "description": "Abstract exploration of color and form.",
+              "year": 2022,
+              "medium": "Acrylic on canvas",
+              "dimensions": "80x60 cm",
+              "source": "Instagram",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "unknown",
+              "lowRes": true // Simulating a low-res image
+            },
+            {
+              "url": "https://lh3.googleusercontent.com/p/AF1QipPXpgplR1iWUMK4xDIeUgrK8mwjhKnnN1l8OQQk=s1360-w1360-h1020-rw",
+              "title": "The Reader",
+              "description": "Commissioned portrait.",
+              "year": 2023,
+              "medium": "Charcoal and white chalk",
+              "dimensions": "40x50 cm",
+              "source": "Commission",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "confirmed",
+              "lowRes": false
+            },
+            {
+              "url": "https://lh3.googleusercontent.com/p/AF1QipPg6D-HgF-wHW37RQ1YRr8zBCYlx2I5V754ZPnH=s1360-w1360-h1020-rw",
+              "title": "Copper Pot Still Life",
+              "description": "Study in light and reflection.",
+              "year": 2023,
+              "medium": "Oil on board",
+              "dimensions": "30x30 cm",
+              "source": "Google Business",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "unknown",
+              "lowRes": false
+            },
+            {
+              "url": "https://lh3.googleusercontent.com/p/AF1QipONoc5mKo3dNY1rLvCFM7C9S_vK26nYW4vZiDZk=s1360-w1360-h1020-rw",
+              "title": "Contemplation",
+              "description": "Charcoal portrait, 2024.",
+              "year": 2024,
+              "medium": "Charcoal",
+              "dimensions": "A3",
+              "source": "Instagram",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "unknown",
+              "lowRes": false
+            },
+            {
+              "url": "https://lh3.googleusercontent.com/p/AF1QipMvLzv3H-GB82BcWuT3OE0NunbjxAZYy8ua72jL=s1360-w1360-h1020-rw",
+              "title": "Misty Morning",
+              "description": "Early morning landscape study.",
+              "year": 2022,
+              "medium": "Watercolor",
+              "dimensions": "50x30 cm",
+              "source": "Personal Collection",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "confirmed",
+              "lowRes": false
+            },
+            // --- Added 8 More Images (using the same 8 links again for volume) ---
+             {
+              "url": "https://lh3.googleusercontent.com/p/AF1QipMspZQQmBMHWr8pK5jm6b9X7-BmJqd4aYF1i9v9=s1360-w1360-h1020-rw",
+              "title": "Self Portrait",
+              "description": "A 2024 self portrait in graphite.",
+              "year": 2024,
+              "medium": "Graphite",
+              "dimensions": "A4",
+              "source": "Instagram",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "unknown",
+              "lowRes": false
+            },
+            {
+              "url": "https://lh3.googleusercontent.com/p/AF1QipNAGC6Dy45Z9x_xvUkClc61u0nc4Iaxg_ORDTun=s1360-w1360-h1020-rw",
+              "title": "Digital Study",
+              "description": "Experimenting with digital brushes.",
+              "year": 2024,
+              "medium": "Digital (Procreate)",
+              "dimensions": "2048x2048 px",
+              "source": "Instagram",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "unknown",
+              "lowRes": false
+            },
+            {
+              "url": "https://lh3.googleusercontent.com/p/AF1QipPt6bO8Rpjj7CrnJ5KQnrAapWuf6EzvQ2E-uPSP=s1360-w1360-h1020-rw",
+              "title": "Hand Study",
+              "description": "Anatomical sketch.",
+              "year": 2023,
+              "medium": "Pencil",
+              "dimensions": "A5",
+              "source": "Google Business",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "unknown",
+              "lowRes": false
+            },
+            {
+              "url": "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSwKOyrZEcf2JC0bolDvF5HydtE6L4IhoGgFu5u9f3cr2hOHiYoZ-xQuBAFg7mbnRm4y7X36RzNlr4Pug2I3oFNIKQcZLWKV1X5xtUQM-e20hbWhzgMQDjK5SanWYLmR7tbfD88=s1360-w1360-h1020-rw",
+              "title": "Profile",
+              "description": "Quick profile sketch.",
+              "year": 2024,
+              "medium": "Charcoal",
+              "dimensions": "A4",
+              "source": "Instagram",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "unknown",
+              "lowRes": false
+            },
+            {
+              "url": "https://lh3.googleusercontent.com/p/AF1QipPXpgplR1iWUMK4xDIeUgrK8mwjhKnnN1l8OQQk=s1360-w1360-h1020-rw",
+              "title": "Family Portrait",
+              "description": "Commissioned family piece, 2023.",
+              "year": 2023,
+              "medium": "Graphite on paper",
+              "dimensions": "50x70 cm",
+              "source": "Commission",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "confirmed",
+              "lowRes": false
+            },
+            {
+              "url": "https://lh3.googleusercontent.com/p/AF1QipPg6D-HgF-wHW37RQ1YRr8zBCYlx2I5V754ZPnH=s1360-w1360-h1020-rw",
+              "title": "Rural Fields",
+              "description": "Plein air study.",
+              "year": 2023,
+              "medium": "Oil on canvas",
+              "dimensions": "60x40 cm",
+              "source": "Personal Collection",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "confirmed",
+              "lowRes": false
+            },
+            {
+              "url": "https://lh3.googleusercontent.com/p/AF1QipONoc5mKo3dNY1rLvCFM7C9S_vK26nYW4vZiDZk=s1360-w1360-h1020-rw",
+              "title": "Shadows",
+              "description": "High-contrast charcoal study.",
+              "year": 2024,
+              "medium": "Charcoal",
+              "dimensions": "A3",
+              "source": "Instagram",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "unknown",
+              "lowRes": false
+            },
+            {
+              "url": "https://lh3.googleusercontent.com/p/AF1QipMvLzv3H-GB82BcWuT3OE0NunbjxAZYy8ua72jL=s1360-w1360-h1020-rw",
+              "title": "Digital Blue Study",
+              "description": "Digital painting.",
+              "year": 2024,
+              "medium": "Digital (Procreate)",
+              "dimensions": "2048x2048 px",
+              "source": "Instagram",
+              "credit": "Artist Diwakar",
+              "permissionStatus": "unknown",
+              "lowRes": false
+            }
+        ];
+
+        // List of animations from prompt
+        const animations = [
+            "fade-up",
+            "scale-hover",
+            "tilt-parallax",
+            "slide-left",
+            "flip-card",
+            "saturate-hover",
+            "mosaic-stagger",
+            "blur-to-sharp"
+        ];
+
+        // Define a sequence of layout patterns
+        const layoutPatterns = [
+            ["tile-lg", "tile-sm", "tile-sm"], // 1 big, 2 small
+            ["tile-lg", "tile-lg", "tile-sm"], // 2 big, 1 small (adjust for grid behavior)
+            ["tile-lg", "tile-sm", "tile-lg"], // 1 big, 1 small, 1 big
+            ["tile-sm", "tile-sm", "tile-lg"], // 2 small, 1 big
+            ["tile-sm", "tile-lg", "tile-sm"]  // 1 small, 1 big, 1 small
+        ];
+
+        let currentLightboxIndex = 0;
+        let touchStartX = 0;
+        let touchEndX = 0;
+        
+        // --- Page/SPA Navigation ---
+        function initNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('main > section');
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    if (link.hash) {
+                        // Close mobile menu on click
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+
+            // Toggle mobile menu
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+
+        // --- Gallery Population ---
+        function initGallery() {
+            const galleryGrid = document.getElementById('gallery-grid');
+            if (!galleryGrid) return;
+
+            galleryGrid.innerHTML = ''; // Clear existing
+            let currentPatternIndex = 0; // Track current layout pattern
+
+            images.forEach((image, index) => {
+                const animationType = animations[index % animations.length];
+                image.animationType = animationType; // Store for lightbox
+                
+                // Determine the current pattern and apply tile size
+                const currentPattern = layoutPatterns[currentPatternIndex % layoutPatterns.length];
+                const tileClass = currentPattern[index % currentPattern.length];
+
+                const tile = document.createElement('div');
+                tile.className = `gallery-tile group cursor-pointer overflow-hidden relative ${tileClass}`; /* Removed aspect ratio, grid handles size */
+                tile.dataset.animation = animationType;
+                tile.dataset.index = index;
+
+                let imageHtml;
+                const lowResBadge = image.lowRes ? '<div class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full z-10">Low Res</div>' : '';
+
+                if (animationType === 'flip-card') {
+                    imageHtml = `
+                        ${lowResBadge}
+                        <div class="flip-card-inner w-full h-full">
+                            <div class="flip-card-front">
+                                <img src="${image.url}" alt="${image.title}" class="gallery-image w-full h-full object-cover" loading="lazy">
+                            </div>
+                            <div class="flip-card-back">
+                                <h4 class="font-bold text-lg">${image.title}</h4>
+                                <p class="text-sm">${image.medium}</p>
+                                <p class="text-xs mt-2">Click to see details</p>
+                            </div>
+                        </div>
+                    `;
+                } else if (animationType === 'blur-to-sharp') {
+                    imageHtml = `
+                        ${lowResBadge}
+                        <div class="gallery-image-wrapper w-full h-full">
+                            <img src="${image.url}" alt="${image.title}" class="gallery-image w-full h-full object-cover" loading="lazy">
+                        </div>
+                    `;
+                } else {
+                    imageHtml = `
+                        ${lowResBadge}
+                        <div class="gallery-image-wrapper w-full h-full rounded-none overflow-hidden shadow-none"> <!-- Removed rounded-lg, shadow-md --><img src="${image.url}" alt="${image.title}" class="gallery-image w-full h-full object-cover" loading="lazy">
+                        </div>
+                    `;
+                }
+                
+                tile.innerHTML = imageHtml;
+                tile.addEventListener('click', () => openLightbox(index));
+                galleryGrid.appendChild(tile);
+
+                // Advance pattern index every 3 images to create groups
+                if ((index + 1) % 3 === 0) {
+                    currentPatternIndex++;
+                }
+            });
+        }
+
+        // --- Animation Logic ---
+        function initAnimations() {
+            // 1. Intersection Observer for entry animations
+            const animatedTiles = document.querySelectorAll('[data-animation="fade-up"], [data-animation="slide-left"], [data-animation="mosaic-stagger"]');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, i) => {
+                    if (entry.isIntersecting) {
+                        const tile = entry.target;
+                        const animation = tile.dataset.animation;
+                        
+                        if (animation === 'mosaic-stagger') {
+                            // Add staggered delay
+                            const delay = (parseInt(tile.dataset.index) % 3) * 100; // Stagger by row (adjust as needed for new grid)
+                            tile.style.transitionDelay = `${delay}ms`;
+                        }
+                        
+                        tile.classList.add('is-visible');
+                        observer.unobserve(tile);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            animatedTiles.forEach(tile => observer.observe(tile));
+
+            // 2. JS-based 'tilt-parallax' animation
+            const tiltTiles = document.querySelectorAll('[data-animation="tilt-parallax"]');
+            tiltTiles.forEach(tile => {
+                const img = tile.querySelector('.gallery-image');
+                tile.addEventListener('mousemove', (e) => {
+                    const { left, top, width, height } = tile.getBoundingClientRect();
+                    const x = e.clientX - left;
+                    const y = e.clientY - top;
+                    
+                    const rotateX = (y / height - 0.5) * -20; // Max 10deg rotation
+                    const rotateY = (x / width - 0.5) * 20;  // Max 10deg rotation
+                    
+                    img.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+                });
+                
+                tile.addEventListener('mouseleave', () => {
+                    img.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+                });
+            });
+        }
+
+        // --- Lightbox Logic ---
+        function initLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            const closeBtn = document.getElementById('lightbox-close');
+            const prevBtn = document.getElementById('lightbox-prev');
+            const nextBtn = document.getElementById('lightbox-next');
+            const img = document.getElementById('lightbox-image');
+
+            closeBtn.addEventListener('click', closeLightbox);
+            prevBtn.addEventListener('click', showPrevImage);
+            nextBtn.addEventListener('click', showNextImage);
+            
+            // Close on backdrop click
+            lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox) {
+                    closeLightbox();
+                }
+            });
+
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (!lightbox.classList.contains('is-open')) return;
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowRight') showNextImage();
+                if (e.key === 'ArrowLeft') showPrevImage();
+            });
+
+            // Swipe navigation
+            const content = document.getElementById('lightbox-content');
+            content.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            content.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, { passive: true });
+        }
+        
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) { // Swiped left
+                showNextImage();
+            }
+            if (touchEndX > touchStartX + 50) { // Swiped right
+                showPrevImage();
+            }
+        }
+
+        function openLightbox(index) {
+            currentLightboxIndex = index;
+            updateLightboxContent();
+            document.getElementById('lightbox').classList.add('is-open');
+            document.body.style.overflow = 'hidden'; // Prevent bg scroll
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('is-open');
+            document.body.style.overflow = 'auto';
+        }
+
+        function showNextImage() {
+            currentLightboxIndex = (currentLightboxIndex + 1) % images.length;
+            updateLightboxContent();
+        }
+
+        function showPrevImage() {
+            currentLightboxIndex = (currentLightboxIndex - 1 + images.length) % images.length;
+            updateLightboxContent();
+        }
+
+        function updateLightboxContent() {
+            const image = images[currentLightboxIndex];
+            
+            document.getElementById('lightbox-image').src = image.url;
+            document.getElementById('lightbox-image').alt = image.title;
+            document.getElementById('lightbox-title').textContent = image.title;
+            document.getElementById('lightbox-description').textContent = image.description;
+            document.getElementById('lightbox-year').textContent = image.year || 'N/A';
+            document.getElementById('lightbox-medium').textContent = image.medium || 'N/A';
+            document.getElementById('lightbox-dimensions').textContent = image.dimensions || 'N/A';
+            document.getElementById('lightbox-source').textContent = image.source || 'N/A';
+            document.getElementById('lightbox-animation').textContent = image.animationType || 'N/A';
+
+            const permissionEl = document.getElementById('lightbox-permission');
+            if (image.permissionStatus === 'confirmed') {
+                permissionEl.textContent = 'Confirmed';
+                permissionEl.className = 'text-green-400 w-2/3 text-right';
+            } else {
+                permissionEl.textContent = 'Unknown (Pending)';
+                permissionEl.className = 'text-yellow-400 w-2/3 text-right';
+            }
+            
+            // Animate metadata lines
+            const lines = document.querySelectorAll('#lightbox-content .flex.justify-between');
+            lines.forEach((line, i) => {
+                line.classList.remove('typewriter-line');
+                void line.offsetWidth; // Trigger reflow
+                line.style.animationDelay = `${i * 0.05}s`;
+                line.classList.add('typewriter-line');
+            });
+        }
+        
+        // --- Form Handling ---
+        function initForms() {
+            const commissionForm = document.getElementById('commission-form');
+            const contactForm = document.getElementById('contact-form');
+            
+            if(commissionForm) {
+                commissionForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    // In a real app, this would send data to an API
+                    console.log('Commission Form Submitted', {
+                        name: e.target.name.value,
+                        email: e.target.email.value,
+                        whatsapp: e.target.whatsapp.value,
+                        brief: e.target.brief.value,
+                    });
+                    document.getElementById('commission-success').classList.remove('hidden');
+                    commissionForm.reset();
+                    setTimeout(() => document.getElementById('commission-success').classList.add('hidden'), 4000);
+                });
+            }
+            
+            if(contactForm) {
+                contactForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    console.log('Contact Form Submitted', {
+                        name: e.target.name.value,
+                        email: e.target.email.value,
+                        message: e.target.message.value,
+                    });
+                    document.getElementById('contact-success').classList.remove('hidden');
+                    contactForm.reset();
+                    setTimeout(() => document.getElementById('contact-success').classList.add('hidden'), 4000);
+                });
+            }
+        }
+        
+        // --- General Init ---
+        function init() {
+            document.getElementById('footer-year').textContent = new Date().getFullYear();
+            
+            initNavigation();
+            initGallery();
+            initAnimations(); // Must run after gallery is populated
+            initLightbox();
+            initForms();
+        }
+
+        // Run when the DOM is ready
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+</body>
+</html>
+
+
+
